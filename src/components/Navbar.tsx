@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { socialLinks } from "./social-icons";
+import { primarySocialLinks, socialLinks } from "./social-icons";
 
 const navLinks = [
   { to: "/", label: "דף הבית" },
@@ -45,7 +45,7 @@ const Navbar = () => {
           ))}
 
           <div className="flex items-center gap-4 border-e border-border pe-4">
-            {socialLinks.map((s) => (
+            {primarySocialLinks.map((s) => (
               <a
                 key={s.name}
                 href={s.url}

@@ -1,4 +1,4 @@
-import { Instagram, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
 
 export const TikTokIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -37,7 +37,29 @@ export const ZingIcon = ({ size = 18 }: { size?: number }) => <MaskIcon src="/ic
 
 export const SixIcon = ({ size = 18 }: { size?: number }) => <MaskIcon src="/icons/24six.png" size={size} />;
 
-export type SocialPlatform = "Instagram" | "YouTube" | "TikTok" | "Spotify" | "Apple Music" | "24Six" | "Zing";
+export const TidalIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M4 5.5 7.5 9 4 12.5.5 9zM12 5.5 15.5 9 12 12.5 8.5 9zM20 5.5 23.5 9 20 12.5 16.5 9zM12 13.5 15.5 17 12 20.5 8.5 17z" />
+  </svg>
+);
+
+export const DeezerIcon = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M18 4h5v3h-5zM18 8.5h5v3h-5zM12 8.5h5v3h-5zM18 13h5v3h-5zM12 13h5v3h-5zM6 13h5v3H6zM18 17.5h5v3h-5zM12 17.5h5v3h-5zM6 17.5h5v3H6zM1 17.5h4v3H1z" />
+  </svg>
+);
+
+export type SocialPlatform =
+  | "Instagram"
+  | "YouTube"
+  | "TikTok"
+  | "Spotify"
+  | "Apple Music"
+  | "24Six"
+  | "Zing"
+  | "Facebook"
+  | "Tidal"
+  | "Deezer";
 
 export interface SocialLink {
   name: SocialPlatform;
@@ -45,6 +67,8 @@ export interface SocialLink {
   Icon: (props: { size?: number }) => JSX.Element;
   /** Tailwind text color class for hover branding */
   hoverColorClass: string;
+  /** Shown in the footer, about and contact pages only, to keep the top bar and floating bar short. */
+  secondary?: boolean;
 }
 
 export const socialLinks: SocialLink[] = [
@@ -90,4 +114,28 @@ export const socialLinks: SocialLink[] = [
     Icon: ({ size = 18 }) => <ZingIcon size={size} />,
     hoverColorClass: "hover:text-primary",
   },
+  {
+    name: "Facebook",
+    url: "https://www.facebook.com/profile.php?id=100042003559333",
+    Icon: ({ size = 18 }) => <Facebook size={size} />,
+    hoverColorClass: "hover:text-primary",
+    secondary: true,
+  },
+  {
+    name: "Tidal",
+    url: "https://tidal.com/artist/85451250",
+    Icon: ({ size = 18 }) => <TidalIcon size={size} />,
+    hoverColorClass: "hover:text-primary",
+    secondary: true,
+  },
+  {
+    name: "Deezer",
+    url: "https://www.deezer.com/artist/414284232",
+    Icon: ({ size = 18 }) => <DeezerIcon size={size} />,
+    hoverColorClass: "hover:text-primary",
+    secondary: true,
+  },
 ];
+
+/** The main links, for tight spaces such as the desktop top bar and the floating side bar. */
+export const primarySocialLinks = socialLinks.filter((s) => !s.secondary);

@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { socialLinks } from "./social-icons";
+import { primarySocialLinks } from "./social-icons";
 
 const FloatingSocial = () => {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
     <div className="fixed left-4 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col gap-3">
-      {socialLinks.map((s, i) => (
+      {primarySocialLinks.map((s, i) => (
         <motion.a
           key={s.name}
           href={s.url}

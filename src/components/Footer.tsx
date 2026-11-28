@@ -36,7 +36,7 @@ const Footer = () => {
           {/* bottom row: copyright on the right, socials on the left */}
           <div className="flex flex-col-reverse md:flex-row items-center justify-between gap-5">
             <p className="font-body text-sm text-foreground/60">© כל הזכויות שמורות לנחמן כהן</p>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
               {socialLinks.map((s) => (
                 <a
                   key={s.name}
