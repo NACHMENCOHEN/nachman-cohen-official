@@ -32,7 +32,7 @@ describe("artist identity", () => {
       "https://musicbrainz.org/artist/b15ff3e7-467f-49cb-892b-ce2ca4ece6b5",
       "https://www.instagram.com/nachmencohen",
       "https://www.tiktok.com/@nachman_cohen_music",
-      "https://24six.app/app/music/artist/3544",
+      "https://24six.app/preview/music/artist/3544/nkhmn-khn",
       "https://zingmusic.app/artist/53611",
     ]);
     expect(artist.sameAs.some((u: string) => u.includes("1895101943"))).toBe(false);

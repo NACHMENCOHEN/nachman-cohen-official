@@ -80,7 +80,7 @@ export const socialLinks: SocialLink[] = [
   },
   {
     name: "24Six",
-    url: "https://24six.app/app/music/artist/3544",
+    url: "https://24six.app/preview/music/artist/3544/nkhmn-khn",
     Icon: ({ size = 18 }) => <SixIcon size={size} />,
     hoverColorClass: "hover:text-primary",
   },
