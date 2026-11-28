@@ -18,7 +18,26 @@ export const AppleMusicIcon = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
-export type SocialPlatform = "Instagram" | "YouTube" | "TikTok" | "Spotify" | "Apple Music";
+/** Monochrome brand mark from an image mask, so it follows the text colour like the other icons. */
+const MaskIcon = ({ src, size = 18, wide = 1 }: { src: string; size?: number; wide?: number }) => (
+  <span
+    aria-hidden="true"
+    style={{
+      display: "inline-block",
+      width: Math.round(size * wide),
+      height: size,
+      backgroundColor: "currentColor",
+      WebkitMask: `url(${src}) center / contain no-repeat`,
+      mask: `url(${src}) center / contain no-repeat`,
+    }}
+  />
+);
+
+export const ZingIcon = ({ size = 18 }: { size?: number }) => <MaskIcon src="/icons/zing.png" size={size} wide={1.7} />;
+
+export const SixIcon = ({ size = 18 }: { size?: number }) => <MaskIcon src="/icons/24six.png" size={size} />;
+
+export type SocialPlatform = "Instagram" | "YouTube" | "TikTok" | "Spotify" | "Apple Music" | "24Six" | "Zing";
 
 export interface SocialLink {
   name: SocialPlatform;
@@ -57,6 +76,18 @@ export const socialLinks: SocialLink[] = [
     name: "Apple Music",
     url: "https://music.apple.com/us/artist/6817063247",
     Icon: ({ size = 18 }) => <AppleMusicIcon size={size} />,
+    hoverColorClass: "hover:text-primary",
+  },
+  {
+    name: "24Six",
+    url: "https://24six.app/app/music/artist/3544",
+    Icon: ({ size = 18 }) => <SixIcon size={size} />,
+    hoverColorClass: "hover:text-primary",
+  },
+  {
+    name: "Zing",
+    url: "https://zingmusic.app/artist/53611",
+    Icon: ({ size = 18 }) => <ZingIcon size={size} />,
     hoverColorClass: "hover:text-primary",
   },
 ];
