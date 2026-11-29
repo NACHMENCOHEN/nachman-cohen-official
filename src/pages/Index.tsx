@@ -179,7 +179,7 @@ const Index = () => {
                   className="group shrink-0 w-56 sm:w-64 md:w-72"
                 >
                   <div className="relative overflow-hidden border border-primary/50 shadow-[0_20px_40px_-15px_rgba(0,0,0,.8)]">
-                    <img src={r.cover} alt={`${r.title} – נחמן כהן`} loading="lazy"
+                    <img src={r.cover} alt={`${r.title} – נחמן כהן`} loading="eager" decoding="async"
                       className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/35 transition-colors">
                       <Play className="text-primary opacity-0 group-hover:opacity-100 transition-opacity" size={40} fill="currentColor" />
@@ -215,7 +215,7 @@ const Index = () => {
                 className="group shrink-0 w-[80vw] sm:w-96 md:w-[28rem]"
               >
                 <div className="relative overflow-hidden border border-primary/50 aspect-video shadow-[0_20px_40px_-15px_rgba(0,0,0,.8)]">
-                  <img src={v.thumb ?? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`${v.title} – נחמן כהן`} loading="lazy"
+                  <img src={v.thumb ?? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`${v.title} – נחמן כהן`} loading="eager" decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/30 transition-colors">
                     <span className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
