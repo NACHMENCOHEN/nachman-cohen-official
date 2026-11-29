@@ -201,29 +201,39 @@ const Index = () => {
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div {...reveal}><SectionTitle title="קליפים" en="VIDEOS" /></motion.div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {videos.map((v, i) => (
-              <motion.div key={v.id} {...reveal} transition={{ ...spring, delay: i * 0.08 }}>
-                <Link to="/videos" className="group block">
-                  <div className="relative overflow-hidden rounded-sm border border-border aspect-video">
-                    <img src={v.thumb ?? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`${v.title} – נחמן כהן`} loading="lazy"
-                      className="w-full h-full object-cover grayscale-[.35] transition-all duration-500 group-hover:grayscale-0 group-hover:scale-105" />
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
-                        <Play size={22} className="text-primary-foreground mr-[-2px]" fill="currentColor" />
-                      </span>
+        </div>
+        {/* endless loop, moving the opposite way to the songs row */}
+        <div className="marquee-mask overflow-hidden" dir="ltr">
+          <div className="marquee-track marquee-reverse flex w-max gap-5 md:gap-6 pr-5 md:pr-6" style={{ animationDuration: "45s" }}>
+            {[...videos, ...videos, ...videos, ...videos].map((v, i) => (
+              <Link
+                key={`${v.id}-${i}`}
+                to="/videos"
+                dir="rtl"
+                aria-hidden={i >= videos.length}
+                tabIndex={i >= videos.length ? -1 : undefined}
+                className="group shrink-0 w-[80vw] sm:w-96 md:w-[28rem]"
+              >
+                <div className="relative overflow-hidden border border-primary/50 aspect-video shadow-[0_20px_40px_-15px_rgba(0,0,0,.8)]">
+                  <img src={v.thumb ?? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt={`${v.title} – נחמן כהן`} loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/30 transition-colors">
+                    <span className="w-14 h-14 rounded-full gold-gradient flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                      <Play size={22} className="text-primary-foreground mr-[-2px]" fill="currentColor" />
                     </span>
-                  </div>
-                  <div className="flex items-baseline justify-between mt-3">
-                    <p className="font-condensed text-3xl text-foreground group-hover:text-primary transition-colors">{v.title}</p>
-                    <span className="font-body text-xs text-muted-foreground">{v.sub}</span>
-                  </div>
-                </Link>
-              </motion.div>
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between mt-3">
+                  <p className="font-condensed text-3xl text-foreground group-hover:text-primary transition-colors">{v.title}</p>
+                  <span className="font-body text-xs text-muted-foreground">{v.sub}</span>
+                </div>
+              </Link>
             ))}
           </div>
+        </div>
+        <div className="container mx-auto px-6">
           <div className="text-center mt-10">
-            <Link to="/videos" className="ghost-btn">לכל הקליפים</Link>
+            <Link to="/videos" className="gold-btn">לעמוד הקליפים</Link>
           </div>
         </div>
       </section>
