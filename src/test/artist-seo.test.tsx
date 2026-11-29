@@ -44,7 +44,11 @@ describe("artist identity", () => {
   });
   it("uses real public artist images", () => {
     const artist = schemas.find((item) => item["@type"] === "Person");
-    expect(artist.image).toBe(`${SITE_URL}/nachman-artist-profile.png.png`);
+    const images = Array.isArray(artist.image) ? artist.image : [artist.image];
+    expect(images[0]).toBe(`${SITE_URL}/nachman-artist-profile.png.png`);
+    for (const img of images.slice(1)) {
+      expect(existsSync(`public${img.contentUrl.replace(SITE_URL, "")}`)).toBe(true);
+    }
     expect(existsSync("public/nachman-artist-profile.png.png")).toBe(true);
     expect(existsSync("public/artist-share.jpg")).toBe(true);
   });

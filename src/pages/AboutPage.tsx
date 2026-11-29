@@ -39,6 +39,13 @@ const gallery = [
   { src: "/gallery/lachtige-5.jpg", alt: "כוס קידוש – מתוך הקליפ לעכטיגע שבת" },
 ];
 
+const photos = [
+  { src: "/gallery/nachman-cohen-portrait.jpg", alt: "נחמן כהן – זמר חסידי, פורטרט | Nachman Cohen portrait", caption: "פורטרט" },
+  { src: "/gallery/nachman-cohen-singing-live.jpg", alt: "נחמן כהן שר בהופעה | Nachman Cohen singing live", caption: "בהופעה · צילום: Menachem Fruman" },
+  { src: "/gallery/nachman-cohen-lachtige-shabbos.jpg", alt: "נחמן כהן בקליפ לעכטיגע שבת | Nachman Cohen – Lachtige Shabbos music video", caption: "מתוך הקליפ לעכטיגע שבת" },
+  { src: "/gallery/nachman-cohen-live-london.jpg", alt: "נחמן כהן בהופעה בלונדון | Nachman Cohen performing live in London", caption: "הופעה בלונדון · צילום: MG" },
+];
+
 const AboutPage = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -116,6 +123,26 @@ const AboutPage = () => {
             </p>
             <footer className="mt-6 font-body text-sm text-muted-foreground">— נחמן כהן</footer>
           </motion.blockquote>
+        </div>
+      </section>
+
+      {/* ═══════════ PHOTOS ═══════════ */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div {...reveal} className="flex items-end justify-between gap-6 mb-10">
+            <h2 className="font-condensed text-6xl md:text-8xl text-foreground">גלריה</h2>
+            <span className="font-poster text-2xl md:text-3xl tracking-[0.2em] text-primary/50 pb-2" dir="ltr">PHOTOS</span>
+          </motion.div>
+          <div className="max-w-5xl mx-auto columns-1 sm:columns-2 gap-4 [&>*]:mb-4">
+            {photos.map((p, i) => (
+              <motion.figure key={p.src} {...reveal} transition={{ ...spring, delay: i * 0.08 }} className="group break-inside-avoid">
+                <div className="overflow-hidden border border-primary/40 shadow-[0_20px_40px_-15px_rgba(0,0,0,.8)]">
+                  <img src={p.src} alt={p.alt} loading="lazy" className="w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]" />
+                </div>
+                <figcaption className="font-body text-xs text-muted-foreground mt-2">{p.caption}</figcaption>
+              </motion.figure>
+            ))}
+          </div>
         </div>
       </section>
 
