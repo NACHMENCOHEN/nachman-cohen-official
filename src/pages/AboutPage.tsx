@@ -76,7 +76,7 @@ const AboutPage = () => {
               <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.3 }}
                 className="font-condensed gold-text text-8xl md:text-[9rem] mt-2 mb-2">נחמן כהן</motion.h1>
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...spring, delay: 0.4 }}
-                className="font-body text-primary/90 mb-8">זמר ומלחין חסידי · לונדון</motion.p>
+                className="font-body text-primary/90 mb-8">זמר ומלחין חסידי · נולד בבני ברק (1999) · גר בלונדון</motion.p>
 
               <div className="space-y-5 font-body text-foreground/75 leading-relaxed text-[1.05rem]">
                 {story.map((t, i) => (
@@ -97,7 +97,7 @@ const AboutPage = () => {
           <motion.div {...reveal} className="max-w-3xl mx-auto border-t border-primary/20 pt-10 text-left">
             <h2 className="font-poster tracking-[0.15em] text-3xl md:text-4xl text-foreground mb-4">About Nachman Cohen</h2>
             <p className="font-body text-foreground/70 leading-relaxed">
-              Nachman Cohen is a Hasidic Jewish singer and composer based in London. His warm, soulful voice brings
+              Nachman Cohen is a Hasidic Jewish singer and composer based in London. He was born in 1999 in Bnei Brak, Israel. His warm, soulful voice brings
               Hasidic and Jewish music to life, with original songs such as Lachtige Shabbos, Asher Bachar Banu and Refua.
               Nachman performs at weddings, dinners, receptions and special events.
             </p>
