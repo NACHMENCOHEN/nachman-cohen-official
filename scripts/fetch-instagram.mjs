@@ -47,7 +47,7 @@ if (CHECK) {
     live = print(f.profile, f.posts.map((p) => p.id), (f.stories || []).map((s) => s.id));
   } catch (e) { console.log("could not read the live feed:", e.message); }
   const changed = now !== live;
-  if (changed) console.log(`now:  ${now.slice(0, 120)}\nlive: ${live.slice(0, 120)}`);
+  if (changed) { let i = 0; while (now[i] === live[i]) i++; console.log(`differs at ${i}\nnow:  …${now.slice(i - 40, i + 80)}\nlive: …${live.slice(i - 40, i + 80)}`); }
   console.log(changed ? "changed" : "no change");
   if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`, { flag: "a" });
   process.exit(0);
