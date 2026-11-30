@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Instagram, Play, Images, BadgeCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Instagram, Play, Images, BadgeCheck, X, ChevronLeft, ChevronRight } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import SEO from "@/components/SEO";
 import { ARTIST_ID, SITE_URL } from "@/lib/artist-seo";
 
 const IG_URL = "https://www.instagram.com/nachmencohen/";
 
-interface Post { id: string; type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM"; image: string; permalink: string; caption?: string; timestamp?: string }
+interface Media { type: "image" | "video"; url: string; poster?: string | null }
+interface Post { id: string; type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM"; image: string; media?: Media[]; permalink: string; caption?: string; timestamp?: string }
 interface Feed {
   updated: string | null;
   profile: { username: string; name: string; category?: string; biography: string; followers_count: number; follows_count: number; media_count: number; avatar: string };
@@ -17,12 +18,86 @@ interface Feed {
 const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : n >= 10_000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : n.toLocaleString("en-US");
 
+
+const Viewer = ({ posts, index, onClose, onMove, avatar, username }: { posts: Post[]; index: number; onClose: () => void; onMove: (i: number) => void; avatar: string; username: string }) => {
+  const post = posts[index];
+  const parts: Media[] = post.media?.length ? post.media : [{ type: "image", url: post.image }];
+  const [slide, setSlide] = useState(0);
+  const [broken, setBroken] = useState<Record<number, boolean>>({});
+  useEffect(() => { setSlide(0); setBroken({}); }, [index]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      // RTL page: left arrow = next post, right arrow = previous
+      if (e.key === "ArrowLeft" && index < posts.length - 1) onMove(index + 1);
+      if (e.key === "ArrowRight" && index > 0) onMove(index - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [index, posts.length, onClose, onMove]);
+  const part = parts[Math.min(slide, parts.length - 1)];
+  const failed = broken[slide];
+  return (
+    <motion.div className="fixed inset-0 z-[80] bg-black/90 flex items-center justify-center p-0 md:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={onClose} role="dialog" aria-modal="true" aria-label="צפייה בפוסט">
+      <button onClick={onClose} className="absolute top-3 left-3 z-10 text-white/90 hover:text-white p-2" aria-label="סגירה"><X size={30} /></button>
+      {index > 0 && <button onClick={(e) => { e.stopPropagation(); onMove(index - 1); }} className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2" aria-label="הפוסט הקודם"><ChevronRight size={40} /></button>}
+      {index < posts.length - 1 && <button onClick={(e) => { e.stopPropagation(); onMove(index + 1); }} className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2" aria-label="הפוסט הבא"><ChevronLeft size={40} /></button>}
+      <div className="w-full h-full md:h-auto md:max-h-[90vh] md:max-w-5xl bg-background md:rounded-lg overflow-hidden flex flex-col md:flex-row" onClick={(e) => e.stopPropagation()}>
+        <div className="relative bg-black flex-1 min-h-0 flex items-center justify-center md:max-w-[62%]">
+          {failed ? (
+            <img src={post.image} alt="" className="max-h-[70vh] md:max-h-[90vh] w-full object-contain" />
+          ) : part.type === "video" ? (
+            <video key={part.url} src={part.url} poster={part.poster || post.image} controls autoPlay playsInline
+              className="max-h-[70vh] md:max-h-[90vh] w-full object-contain" onError={() => setBroken((b) => ({ ...b, [slide]: true }))} />
+          ) : (
+            <img key={part.url} src={part.url} alt={post.caption?.slice(0, 120) || "פוסט של נחמן כהן"} className="max-h-[70vh] md:max-h-[90vh] w-full object-contain"
+              onError={() => setBroken((b) => ({ ...b, [slide]: true }))} />
+          )}
+          {parts.length > 1 && (
+            <>
+              {slide > 0 && <button onClick={() => setSlide(slide - 1)} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הקודמת"><ChevronRight size={20} /></button>}
+              {slide < parts.length - 1 && <button onClick={() => setSlide(slide + 1)} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הבאה"><ChevronLeft size={20} /></button>}
+              <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+                {parts.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === slide ? "bg-white" : "bg-white/40"}`} />)}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="md:w-[38%] flex flex-col max-h-[40vh] md:max-h-[90vh]">
+          <div className="flex items-center gap-3 p-4 border-b border-border/60">
+            <img src={avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
+            <span className="font-body font-semibold text-sm text-foreground" dir="ltr">{username}</span>
+            <BadgeCheck className="text-sky-400" size={16} />
+          </div>
+          <div className="p-4 overflow-y-auto flex-1">
+            {post.caption && <p className="font-body text-sm text-foreground/90 whitespace-pre-line leading-relaxed" dir="auto">{post.caption}</p>}
+            {post.timestamp && <p className="font-body text-xs text-muted-foreground mt-4">{new Date(post.timestamp).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}</p>}
+          </div>
+          <div className="p-4 border-t border-border/60 flex items-center justify-between gap-3">
+            <div className="flex gap-2 md:hidden">
+              {index > 0 && <button onClick={() => onMove(index - 1)} className="ghost-btn !py-1.5 !px-3 !text-xs">הקודם</button>}
+              {index < posts.length - 1 && <button onClick={() => onMove(index + 1)} className="ghost-btn !py-1.5 !px-3 !text-xs">הבא</button>}
+            </div>
+            <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="font-body text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 mr-auto">
+              <Instagram size={14} /> לפתוח באינסטגרם
+            </a>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 const InstagramPage = () => {
   const [feed, setFeed] = useState<Feed | null>(null);
   useEffect(() => {
     fetch("/instagram/feed.json", { cache: "no-cache" }).then((r) => r.json()).then(setFeed).catch(() => setFeed(null));
   }, []);
   const p = feed?.profile;
+  const [open, setOpen] = useState<number | null>(null);
+  const close = useCallback(() => setOpen(null), []);
 
   return (
     <PageTransition>
@@ -81,7 +156,7 @@ const InstagramPage = () => {
           {feed && feed.posts.length > 0 ? (
             <div className="grid grid-cols-3 gap-1 md:gap-1.5 mt-3">
               {feed.posts.map((post, i) => (
-                <motion.a key={post.id} href={post.permalink} target="_blank" rel="noopener noreferrer"
+                <motion.a key={post.id} href={post.permalink} onClick={(e) => { e.preventDefault(); setOpen(i); }}
                   initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.05 }}
                   className="relative block aspect-square overflow-hidden bg-muted group" aria-label={post.caption?.slice(0, 80) || "פוסט באינסטגרם"}>
                   <img src={post.image} alt={post.caption?.slice(0, 120) || "פוסט של נחמן כהן באינסטגרם"} loading="lazy" decoding="async"
@@ -98,6 +173,11 @@ const InstagramPage = () => {
               <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="gold-btn">לצפייה באינסטגרם</a>
             </div>
           )}
+          <AnimatePresence>
+            {open !== null && feed && (
+              <Viewer posts={feed.posts} index={open} onClose={close} onMove={setOpen} avatar={p?.avatar ?? "/instagram/avatar.jpg"} username={p?.username ?? "nachmencohen"} />
+            )}
+          </AnimatePresence>
           {feed?.updated && (
             <p className="font-body text-xs text-muted-foreground text-center mt-6">עודכן: {new Date(feed.updated).toLocaleDateString("he-IL")}</p>
           )}

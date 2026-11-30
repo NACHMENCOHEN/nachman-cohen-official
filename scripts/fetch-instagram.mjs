@@ -13,7 +13,7 @@ const call = async (base, path) => {
   return j;
 };
 const PROFILE = "username,name,biography,followers_count,follows_count,media_count,profile_picture_url";
-const MEDIA = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp";
+const MEDIA = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}";
 let me, media;
 try {
   // Instagram-login token (IGAA…)
@@ -52,7 +52,11 @@ for (const m of media.data) {
   const file = `public/instagram/media/${m.id}.jpg`;
   if (!src) continue;
   if (!existsSync(file) && !(await save(src, file))) continue;
-  posts.push({ id: m.id, type: m.media_type, image: `/instagram/media/${m.id}.jpg`, permalink: m.permalink, caption: (m.caption || "").slice(0, 300), timestamp: m.timestamp });
+  // full media for the on-site viewer (Instagram CDN links, refreshed on every run)
+  const parts = (m.children?.data?.length ? m.children.data : [m])
+    .map((c) => ({ type: c.media_type === "VIDEO" ? "video" : "image", url: c.media_url, poster: c.thumbnail_url || null }))
+    .filter((c) => c.url);
+  posts.push({ id: m.id, type: m.media_type, image: `/instagram/media/${m.id}.jpg`, media: parts, permalink: m.permalink, caption: (m.caption || "").slice(0, 2200), timestamp: m.timestamp });
 }
 // drop images of posts that are no longer in the feed
 const keep = new Set(posts.map((p) => `${p.id}.jpg`));
