@@ -42,7 +42,7 @@ const Footer = () => {
                   key={s.name}
                   href={s.url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="me noopener noreferrer"
                   aria-label={s.name}
                   className={`text-foreground/60 ${s.hoverColorClass} transition-colors`}
                 >

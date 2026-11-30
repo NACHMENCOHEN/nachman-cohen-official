@@ -8,6 +8,7 @@ const navLinks = [
   { to: "/", label: "דף הבית" },
   { to: "/music", label: "מוזיקה" },
   { to: "/videos", label: "וידאו" },
+  { to: "/instagram", label: "אינסטגרם" },
   { to: "/about", label: "אודות" },
   { to: "/contact", label: "יצירת קשר" },
 ];

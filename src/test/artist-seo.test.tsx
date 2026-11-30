@@ -35,7 +35,7 @@ describe("artist identity", () => {
       "https://www.facebook.com/profile.php?id=100042003559333",
       "https://tidal.com/artist/85451250",
       "https://www.deezer.com/artist/414284232",
-      "https://www.instagram.com/nachmencohen",
+      "https://www.instagram.com/nachmencohen/",
       "https://www.tiktok.com/@nachman_cohen_music",
       "https://24six.app/preview/music/artist/3544/nkhmn-khn",
       "https://zingmusic.app/artist/53611",
@@ -55,7 +55,7 @@ describe("artist identity", () => {
 });
 
 describe("indexability", () => {
-  it.each(["/", "/about", "/music", "/music/asher-bachar-banu", "/videos", "/contact"])("self-references public page %s", (path) => {
+  it.each(["/", "/about", "/music", "/music/asher-bachar-banu", "/videos", "/instagram", "/contact"])("self-references public page %s", (path) => {
     expect(getPageSEO(path, "nachmancohen.com")).toEqual({ canonical: `${SITE_URL}${path}`, robots: "index, follow, max-image-preview:large" });
   });
   it.each(["/admin", "/admin/login", "/admin/stories", "/unsubscribe"])("does not index management page %s", (path) => {
@@ -68,6 +68,6 @@ describe("indexability", () => {
   it("lists every public release and excludes private flows from the existing sitemap", () => {
     const xml = readFileSync("public/sitemap.xml", "utf8");
     const urls = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1]);
-    expect(urls.sort()).toEqual(["/", "/about", "/music", "/videos", "/contact", ...releases.map((release) => `/music/${release.slug}`)].map((path) => `${SITE_URL}${path}`).sort());
+    expect(urls.sort()).toEqual(["/", "/about", "/music", "/videos", "/instagram", "/contact", ...releases.map((release) => `/music/${release.slug}`)].map((path) => `${SITE_URL}${path}`).sort());
   });
 });

@@ -74,7 +74,7 @@ export interface SocialLink {
 export const socialLinks: SocialLink[] = [
   {
     name: "Instagram",
-    url: "https://www.instagram.com/nachmencohen",
+    url: "https://www.instagram.com/nachmencohen/",
     Icon: ({ size = 18 }) => <Instagram size={size} />,
     hoverColorClass: "hover:text-primary",
   },

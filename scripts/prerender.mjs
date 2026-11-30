@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const releases = readFileSync("src/data/releases.ts", "utf8");
 const slugs = [...releases.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
-const publicRoutes = ["", "music", "videos", "about", "contact", ...slugs.map((s) => `music/${s}`)];
+const publicRoutes = ["", "music", "videos", "instagram", "about", "contact", ...slugs.map((s) => `music/${s}`)];
 const appOnlyRoutes = ["admin", "admin/login", "admin/stories", "admin/music"];
 
 const shell = readFileSync("dist/index.html", "utf8");

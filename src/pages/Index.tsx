@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { Music, Play, Phone, MessageCircle } from "lucide-react";
+import { Music, Play, Phone, MessageCircle, Instagram } from "lucide-react";
 import heroImg from "@/assets/nachman-hero-color.webp";
 import aboutImg from "@/assets/about-portrait.jpg";
 import PageTransition from "@/components/PageTransition";
@@ -258,6 +258,22 @@ const Index = () => {
               <Link to="/about" className="ghost-btn mt-8">לסיפור המלא</Link>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* ═══════════════ INSTAGRAM ═══════════════ */}
+      <section className="py-16 md:py-20" aria-labelledby="ig-title">
+        <div className="container mx-auto px-6">
+          <motion.div {...reveal} className="max-w-3xl mx-auto text-center">
+            <Instagram className="mx-auto text-primary mb-4" size={40} aria-hidden="true" />
+            <h2 id="ig-title" className="font-condensed text-6xl md:text-7xl text-foreground mb-3">נחמן כהן באינסטגרם</h2>
+            <p className="font-body text-muted-foreground mb-2">שירים חדשים, קטעים מהופעות ומאחורי הקלעים – ראשונים באינסטגרם.</p>
+            <p className="font-body text-sm text-primary mb-8" dir="ltr">@nachmencohen · Nachman Cohen on Instagram</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href="https://www.instagram.com/nachmencohen/" target="_blank" rel="me noopener noreferrer" className="gold-btn">לעקוב באינסטגרם</a>
+              <Link to="/instagram" className="ghost-btn">הפוסטים האחרונים</Link>
+            </div>
+          </motion.div>
         </div>
       </section>
 

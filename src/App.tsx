@@ -10,6 +10,7 @@ import ReleasePage from "@/pages/ReleasePage";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
 import VideosPage from "@/pages/VideosPage";
+import InstagramPage from "./pages/InstagramPage";
 import NotFound from "@/pages/NotFound";
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminLayout from "@/pages/admin/AdminLayout";
@@ -27,6 +28,7 @@ const PublicRoutes = () => {
         <Route path="/music" element={<MusicPage />} />
         <Route path="/music/:slug" element={<ReleasePage />} />
         <Route path="/videos" element={<VideosPage />} />
+        <Route path="/instagram" element={<InstagramPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<NotFound />} />
