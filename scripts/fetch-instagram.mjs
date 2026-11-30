@@ -44,7 +44,7 @@ if (CHECK) {
   let live = "";
   try {
     const f = await (await fetch(`https://nachmancohen.com/instagram/feed.json?t=${Date.now()}`)).json();
-    live = print(f.profile, f.posts.map((p) => p.id), (f.stories || []).map((s) => s.id));
+    live = print(f.profile, f.posts.map((p) => p.id), (f.seen_stories || (f.stories || []).map((s) => s.id)));
   } catch (e) { console.log("could not read the live feed:", e.message); }
   const changed = now !== live;
   if (changed) { let i = 0; while (now[i] === live[i]) i++; console.log(`differs at ${i}\nnow:  …${now.slice(i - 40, i + 80)}\nlive: …${live.slice(i - 40, i + 80)}`); }
@@ -98,10 +98,13 @@ for (const m of media.data) {
 
 const storyItems = [];
 for (const s of stories.data) {
-  if (!s.media_url) continue;
-  const isVideo = s.media_type === "VIDEO";
+  // Instagram leaves media_url out of some stories (e.g. ones with licensed music); show the still frame then
+  const src = s.media_url || s.thumbnail_url;
+  console.log(`story ${s.id}: ${s.media_type}, media_url ${s.media_url ? "yes" : "no"}, thumbnail ${s.thumbnail_url ? "yes" : "no"}`);
+  if (!src) continue;
+  const isVideo = s.media_type === "VIDEO" && !!s.media_url;
   const file = `${s.id}.${isVideo ? "mp4" : "jpg"}`;
-  if (!(await download(s.media_url, `${DIR}/stories/${file}`))) continue;
+  if (!(await download(src, `${DIR}/stories/${file}`))) { console.log(`story ${s.id}: download failed`); continue; }
   let poster = null;
   if (isVideo && s.thumbnail_url && (await download(s.thumbnail_url, `${DIR}/stories/${s.id}_poster.jpg`))) poster = `/instagram/stories/${s.id}_poster.jpg`;
   storyItems.push({ id: s.id, type: isVideo ? "video" : "image", url: `/instagram/stories/${file}`, poster, timestamp: s.timestamp });
@@ -121,6 +124,7 @@ writeFileSync(`${DIR}/feed.json`, JSON.stringify({
     avatar: "/instagram/avatar.jpg",
   },
   stories: storyItems,
+  seen_stories: stories.data.map((s) => s.id),
   posts,
 }, null, 2) + "\n");
 console.log(`followers ${me.followers_count}, ${posts.length} posts, ${storyItems.length} stories`);
