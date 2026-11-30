@@ -45,8 +45,9 @@ if (CHECK) {
   try {
     const f = await (await fetch(`https://nachmancohen.com/instagram/feed.json?t=${Date.now()}`)).json();
     live = print(f.profile, f.posts.map((p) => p.id), (f.stories || []).map((s) => s.id));
-  } catch {}
+  } catch (e) { console.log("could not read the live feed:", e.message); }
   const changed = now !== live;
+  if (changed) console.log(`now:  ${now.slice(0, 120)}\nlive: ${live.slice(0, 120)}`);
   console.log(changed ? "changed" : "no change");
   if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`, { flag: "a" });
   process.exit(0);
