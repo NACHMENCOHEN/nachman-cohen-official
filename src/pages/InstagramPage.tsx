@@ -203,11 +203,11 @@ const InstagramPage = () => {
           },
         }}
       />
-      <section className="pt-20 md:pt-36 pb-20" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
+      <section className="pt-16 md:pt-36 pb-20" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
         <div className="mx-auto max-w-[935px] md:px-5">
           {/* top bar, like the Instagram app */}
           <div className="md:hidden flex items-center justify-center gap-1 h-11 px-4 text-white" dir="ltr">
-            <h1 className="text-[17px] font-bold">{p?.username ?? "nachmencohen"}</h1>
+            <h1 className="text-[17px] font-bold" style={{ fontFamily: "inherit" }}>{p?.username ?? "nachmencohen"}</h1>
             <BadgeCheck className="text-[#0095F6]" size={16} fill="#0095F6" stroke="white" aria-label="Verified" />
           </div>
 
@@ -239,7 +239,7 @@ const InstagramPage = () => {
             <div className="min-w-0 flex-1">
               {/* desktop: username, buttons, stats */}
               <div className="hidden md:flex items-center gap-2 mb-5">
-                <h2 className="text-white text-xl flex items-center gap-1 ml-3" dir="ltr">{p?.username ?? "nachmencohen"} <BadgeCheck className="text-[#0095F6]" size={18} fill="#0095F6" stroke="white" aria-label="Verified" /></h2>
+                <h2 className="text-white text-xl flex items-center gap-1 ml-3" dir="ltr" style={{ fontFamily: "inherit" }}>{p?.username ?? "nachmencohen"} <BadgeCheck className="text-[#0095F6]" size={18} fill="#0095F6" stroke="white" aria-label="Verified" /></h2>
                 <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="h-8 px-4 rounded-lg bg-[#0095F6] hover:bg-[#1877F2] text-white text-sm font-semibold inline-flex items-center">עקבו</a>
                 <a href="https://ig.me/m/nachmencohen" target="_blank" rel="noopener noreferrer" className="h-8 px-4 rounded-lg bg-[#363636] hover:bg-[#262626] text-white text-sm font-semibold inline-flex items-center">שליחת הודעה</a>
               </div>
@@ -253,7 +253,7 @@ const InstagramPage = () => {
               {/* bio */}
               <div className="mt-3 md:mt-0">
                 {p?.category && <p className="text-[13px] md:text-sm text-[#a8a8a8]">{p.category}</p>}
-                <p className="text-[14px] text-white whitespace-pre-line leading-[18px]" dir="auto">{p?.biography}</p>
+                <p className="text-[14px] text-white whitespace-pre-line leading-[18px] text-right" style={{ unicodeBidi: "plaintext" }}>{p?.biography}</p>
                 <a href="https://nachmancohen.com" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#e0f1ff] mt-0.5" dir="ltr">🔗 nachmancohen.com</a>
               </div>
 
