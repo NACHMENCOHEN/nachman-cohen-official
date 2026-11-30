@@ -24,10 +24,12 @@ try {
   console.log("graph.instagram.com:", e1.message);
   // Facebook / business token (EAA…): reach the Instagram account through the Facebook Graph API
   const FB = "https://graph.facebook.com/v22.0";
-  let igId;
-  try { igId = (await call(FB, "me?fields=id,username")).username ? (await call(FB, "me?fields=id")).id : null; } catch {}
-  if (!igId) {
-    const pages = await call(FB, "me/accounts?fields=instagram_business_account");
+  // @nachmencohen's Instagram account id (from the Meta app dashboard)
+  let igId = process.env.IG_USER_ID || "17841459136870581";
+  try { await call(FB, `${igId}?fields=id`); } catch (e2) {
+    console.log("direct id:", e2.message);
+    try { console.log("me:", JSON.stringify(await call(FB, "me?fields=id,name"))); } catch (e3) { console.log("me:", e3.message); }
+    const pages = await call(FB, "me/accounts?fields=instagram_business_account").catch(() => ({ data: [] }));
     igId = pages.data.map((p) => p.instagram_business_account?.id).find(Boolean);
   }
   if (!igId) throw new Error("No Instagram account reachable with this token");
