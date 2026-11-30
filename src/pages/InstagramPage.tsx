@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Instagram, Play, Images, BadgeCheck, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Instagram, BadgeCheck, X, ChevronLeft, ChevronRight, Grid3x3, Clapperboard, Copy } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import SEO from "@/components/SEO";
 import { ARTIST_ID, SITE_URL } from "@/lib/artist-seo";
@@ -41,48 +41,68 @@ const Viewer = ({ posts, index, onClose, onMove, avatar, username }: { posts: Po
   const part = parts[Math.min(slide, parts.length - 1)];
   const failed = broken[slide];
   return (
-    <motion.div className="fixed inset-0 z-[80] bg-black/90 flex items-center justify-center p-0 md:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      onClick={onClose} role="dialog" aria-modal="true" aria-label="צפייה בפוסט">
-      <button onClick={onClose} className="absolute top-3 left-3 z-10 text-white/90 hover:text-white p-2" aria-label="סגירה"><X size={30} /></button>
-      {index > 0 && <button onClick={(e) => { e.stopPropagation(); onMove(index - 1); }} className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2" aria-label="הפוסט הקודם"><ChevronRight size={40} /></button>}
-      {index < posts.length - 1 && <button onClick={(e) => { e.stopPropagation(); onMove(index + 1); }} className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2" aria-label="הפוסט הבא"><ChevronLeft size={40} /></button>}
-      <div className="w-full h-full md:h-auto md:max-h-[90vh] md:max-w-5xl bg-background md:rounded-lg overflow-hidden flex flex-col md:flex-row" onClick={(e) => e.stopPropagation()}>
-        <div className="relative bg-black flex-1 min-h-0 flex items-center justify-center md:max-w-[62%]">
+    <motion.div className="fixed inset-0 z-[80] bg-black md:bg-black/90 flex items-start md:items-center justify-center md:p-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={onClose} role="dialog" aria-modal="true" aria-label="צפייה בפוסט" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
+      <button onClick={onClose} className="hidden md:block absolute top-3 left-3 z-10 text-white/90 hover:text-white p-2" aria-label="סגירה"><X size={30} /></button>
+      {index > 0 && <button onClick={(e) => { e.stopPropagation(); onMove(index - 1); }} className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 text-black rounded-full p-1.5" aria-label="הפוסט הקודם"><ChevronRight size={22} /></button>}
+      {index < posts.length - 1 && <button onClick={(e) => { e.stopPropagation(); onMove(index + 1); }} className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 text-black rounded-full p-1.5" aria-label="הפוסט הבא"><ChevronLeft size={22} /></button>}
+      <div className="w-full h-full overflow-y-auto md:overflow-hidden md:h-auto md:max-h-[90vh] md:max-w-5xl bg-black md:rounded-md flex flex-col md:flex-row" onClick={(e) => e.stopPropagation()}>
+        {/* mobile top bar */}
+        <div className="md:hidden sticky top-0 z-10 bg-black flex items-center h-11 px-2 text-white">
+          <button onClick={onClose} className="p-2" aria-label="חזרה"><ChevronRight size={28} /></button>
+          <span className="flex-1 text-center text-[16px] font-semibold -mr-10">פוסטים</span>
+        </div>
+        {/* mobile post header */}
+        <div className="md:hidden flex items-center gap-2.5 px-3 py-2">
+          <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+          <span className="font-semibold text-[14px] text-white" dir="ltr">{username}</span>
+          <BadgeCheck className="text-[#0095F6]" size={14} fill="#0095F6" stroke="white" />
+        </div>
+        <div className="relative bg-black shrink-0 md:flex-1 md:min-h-0 flex items-center justify-center md:max-w-[62%]"
+          onTouchStart={(e) => { (e.currentTarget as HTMLElement).dataset.x = String(e.touches[0].clientX); }}
+          onTouchEnd={(e) => { const x0 = Number((e.currentTarget as HTMLElement).dataset.x); const dx = e.changedTouches[0].clientX - x0;
+            if (dx > 50 && slide < parts.length - 1) setSlide(slide + 1); if (dx < -50 && slide > 0) setSlide(slide - 1); }}>
           {failed ? (
-            <img src={post.image} alt="" className="max-h-[70vh] md:max-h-[90vh] w-full object-contain" />
+            <img src={post.image} alt="" className="w-full md:max-h-[90vh] object-contain" />
           ) : part.type === "video" ? (
             <video key={part.url} src={part.url} poster={part.poster || post.image} controls autoPlay playsInline
-              className="max-h-[70vh] md:max-h-[90vh] w-full object-contain" onError={() => setBroken((b) => ({ ...b, [slide]: true }))} />
+              className="w-full max-h-[80vh] md:max-h-[90vh] object-contain" onError={() => setBroken((b) => ({ ...b, [slide]: true }))} />
           ) : (
-            <img key={part.url} src={part.url} alt={post.caption?.slice(0, 120) || "פוסט של נחמן כהן"} className="max-h-[70vh] md:max-h-[90vh] w-full object-contain"
+            <img key={part.url} src={part.url} alt={post.caption?.slice(0, 120) || "פוסט של נחמן כהן"} className="w-full md:max-h-[90vh] object-contain"
               onError={() => setBroken((b) => ({ ...b, [slide]: true }))} />
           )}
           {parts.length > 1 && (
             <>
-              {slide > 0 && <button onClick={() => setSlide(slide - 1)} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הקודמת"><ChevronRight size={20} /></button>}
-              {slide < parts.length - 1 && <button onClick={() => setSlide(slide + 1)} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הבאה"><ChevronLeft size={20} /></button>}
-              <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
+              <span className="md:hidden absolute top-3 left-3 bg-black/60 text-white text-xs rounded-full px-2 py-0.5" dir="ltr">{slide + 1}/{parts.length}</span>
+              {slide > 0 && <button onClick={() => setSlide(slide - 1)} className="hidden md:block absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הקודמת"><ChevronRight size={20} /></button>}
+              {slide < parts.length - 1 && <button onClick={() => setSlide(slide + 1)} className="hidden md:block absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 text-black rounded-full p-1" aria-label="התמונה הבאה"><ChevronLeft size={20} /></button>}
+              <div className="hidden md:flex absolute bottom-3 inset-x-0 justify-center gap-1">
                 {parts.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === slide ? "bg-white" : "bg-white/40"}`} />)}
               </div>
             </>
           )}
         </div>
-        <div className="md:w-[38%] flex flex-col max-h-[40vh] md:max-h-[90vh]">
-          <div className="flex items-center gap-3 p-4 border-b border-border/60">
-            <img src={avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
-            <span className="font-body font-semibold text-sm text-foreground" dir="ltr">{username}</span>
-            <BadgeCheck className="text-sky-400" size={16} />
+        {parts.length > 1 && (
+          <div className="md:hidden flex justify-center gap-1 pt-3">
+            {parts.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === slide ? "bg-[#0095F6]" : "bg-[#555]"}`} />)}
           </div>
-          <div className="p-4 overflow-y-auto flex-1">
-            {post.caption && <p className="font-body text-sm text-foreground/90 whitespace-pre-line leading-relaxed" dir="auto">{post.caption}</p>}
-            {post.timestamp && <p className="font-body text-xs text-muted-foreground mt-4">{new Date(post.timestamp).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}</p>}
+        )}
+        <div className="md:w-[38%] flex flex-col md:max-h-[90vh] md:border-r md:border-[#262626]">
+          <div className="hidden md:flex items-center gap-3 p-4 border-b border-[#262626]">
+            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <span className="font-semibold text-sm text-white" dir="ltr">{username}</span>
+            <BadgeCheck className="text-[#0095F6]" size={14} fill="#0095F6" stroke="white" />
           </div>
-          <div className="p-4 border-t border-border/60 flex items-center justify-between gap-3">
+          <div className="px-3 md:p-4 pt-2 md:overflow-y-auto md:flex-1">
+            {post.caption && <p className="text-[14px] text-white whitespace-pre-line leading-[18px]" dir="auto"><b className="font-semibold ml-1" dir="ltr">{username}</b> {post.caption}</p>}
+            {post.timestamp && <p className="text-[12px] text-[#a8a8a8] mt-2">{new Date(post.timestamp).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })}</p>}
+          </div>
+          <div className="p-3 md:p-4 md:border-t border-[#262626] flex items-center justify-between gap-3 pb-8 md:pb-4">
             <div className="flex gap-2 md:hidden">
-              {index > 0 && <button onClick={() => onMove(index - 1)} className="ghost-btn !py-1.5 !px-3 !text-xs">הקודם</button>}
-              {index < posts.length - 1 && <button onClick={() => onMove(index + 1)} className="ghost-btn !py-1.5 !px-3 !text-xs">הבא</button>}
+              {index > 0 && <button onClick={() => onMove(index - 1)} className="h-8 px-4 rounded-lg bg-[#363636] text-white text-[13px] font-semibold">הקודם</button>}
+              {index < posts.length - 1 && <button onClick={() => onMove(index + 1)} className="h-8 px-4 rounded-lg bg-[#363636] text-white text-[13px] font-semibold">הבא</button>}
             </div>
-            <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="font-body text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 mr-auto">
+            <a href={post.permalink} target="_blank" rel="noopener noreferrer" className="text-[12px] text-[#a8a8a8] hover:text-white inline-flex items-center gap-1.5 mr-auto">
               <Instagram size={14} /> לפתוח באינסטגרם
             </a>
           </div>
@@ -183,67 +203,95 @@ const InstagramPage = () => {
           },
         }}
       />
-      <section className="pt-32 md:pt-40 pb-20">
-        <div className="container mx-auto px-4 max-w-4xl">
-          {/* profile header, laid out like an Instagram profile */}
-          <div className="flex items-center gap-6 md:gap-14 mb-8">
-            <div className="shrink-0 flex flex-col items-center gap-2">
+      <section className="pt-20 md:pt-36 pb-20" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
+        <div className="mx-auto max-w-[935px] md:px-5">
+          {/* top bar, like the Instagram app */}
+          <div className="md:hidden flex items-center justify-center gap-1 h-11 px-4 text-white" dir="ltr">
+            <h1 className="text-[17px] font-bold">{p?.username ?? "nachmencohen"}</h1>
+            <BadgeCheck className="text-[#0095F6]" size={16} fill="#0095F6" stroke="white" aria-label="Verified" />
+          </div>
+
+          {/* profile header */}
+          <div className="px-4 md:px-0 pt-2 md:pt-0 md:flex md:items-start md:gap-24 md:mb-11">
+            <div className="flex items-center gap-6 md:gap-0 md:block md:w-[290px] md:shrink-0 md:flex md:justify-center">
               {stories.length > 0 ? (
-                <button onClick={() => setStoryOpen(true)} aria-label="צפייה בסטורי"
-                  className="rounded-full p-[3px] bg-gradient-to-tr from-amber-400 via-rose-500 to-fuchsia-600 animate-[pulse_2.5s_ease-in-out_infinite]">
-                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – סטורי" width={160} height={160}
-                    className="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border-4 border-background" />
+                <button onClick={() => setStoryOpen(true)} aria-label="צפייה בסטורי" className="shrink-0 rounded-full p-[2.5px] md:p-[3px] bg-[conic-gradient(from_200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)]">
+                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – סטורי" width={150} height={150}
+                    className="w-[82px] h-[82px] md:w-[150px] md:h-[150px] rounded-full object-cover border-[3px] md:border-4 border-black" />
                 </button>
               ) : (
-                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="rounded-full p-[3px] bg-gradient-to-tr from-primary via-amber-300 to-primary">
-                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – תמונת פרופיל באינסטגרם" width={160} height={160}
-                    className="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border-4 border-background" />
+                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="shrink-0">
+                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – תמונת פרופיל באינסטגרם" width={150} height={150}
+                    className="w-[86px] h-[86px] md:w-[150px] md:h-[150px] rounded-full object-cover" />
                 </a>
               )}
-              {stories.length > 0 && <span className="font-body text-xs text-primary">סטורי חדש · לחצו לצפייה</span>}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-3 mb-4">
-                <h1 className="font-body text-xl md:text-2xl text-foreground flex items-center gap-1.5" dir="ltr">
-                  {p?.username ?? "nachmencohen"} <BadgeCheck className="text-sky-400" size={22} aria-label="Verified" />
-                </h1>
-                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="gold-btn !py-2 !px-5 !text-sm">עקבו</a>
+              {/* mobile: name + stats beside the picture */}
+              <div className="md:hidden min-w-0 flex-1">
+                <p className="text-white text-[15px] font-semibold mb-1.5 truncate">{p?.name ?? "Nachman Cohen • נחמן כהן"}</p>
+                <ul className="flex justify-between max-w-[230px] text-white" aria-label="נתוני אינסטגרם">
+                  <li className="flex flex-col items-start leading-tight"><b className="text-[16px] font-semibold">{p ? compact(p.media_count) : "–"}</b><span className="text-[13px]">פוסטים</span></li>
+                  <li className="flex flex-col items-start leading-tight"><b className="text-[16px] font-semibold">{p ? compact(p.followers_count) : "–"}</b><span className="text-[13px]">עוקבים</span></li>
+                  <li className="flex flex-col items-start leading-tight"><b className="text-[16px] font-semibold">{p ? compact(p.follows_count) : "–"}</b><span className="text-[13px]">במעקב</span></li>
+                </ul>
               </div>
-              <ul className="flex gap-6 md:gap-10 font-body text-sm md:text-base mb-4" aria-label="נתוני אינסטגרם">
-                <li><b className="text-foreground">{p ? compact(p.media_count) : "–"}</b> <span className="text-muted-foreground">פוסטים</span></li>
-                <li><b className="text-foreground">{p ? compact(p.followers_count) : "–"}</b> <span className="text-muted-foreground">עוקבים</span></li>
-                <li><b className="text-foreground">{p ? compact(p.follows_count) : "–"}</b> <span className="text-muted-foreground">במעקב</span></li>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              {/* desktop: username, buttons, stats */}
+              <div className="hidden md:flex items-center gap-2 mb-5">
+                <h2 className="text-white text-xl flex items-center gap-1 ml-3" dir="ltr">{p?.username ?? "nachmencohen"} <BadgeCheck className="text-[#0095F6]" size={18} fill="#0095F6" stroke="white" aria-label="Verified" /></h2>
+                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="h-8 px-4 rounded-lg bg-[#0095F6] hover:bg-[#1877F2] text-white text-sm font-semibold inline-flex items-center">עקבו</a>
+                <a href="https://ig.me/m/nachmencohen" target="_blank" rel="noopener noreferrer" className="h-8 px-4 rounded-lg bg-[#363636] hover:bg-[#262626] text-white text-sm font-semibold inline-flex items-center">שליחת הודעה</a>
+              </div>
+              <ul className="hidden md:flex gap-10 text-white text-base mb-5" aria-label="נתוני אינסטגרם">
+                <li><b className="font-semibold">{p ? compact(p.media_count) : "–"}</b> פוסטים</li>
+                <li><b className="font-semibold">{p ? compact(p.followers_count) : "–"}</b> עוקבים</li>
+                <li><b className="font-semibold">{p ? compact(p.follows_count) : "–"}</b> במעקב</li>
               </ul>
-              <p className="font-body font-semibold text-foreground text-sm">{p?.name ?? "Nachman Cohen • נחמן כהן"}</p>
-              {p?.category && <p className="font-body text-xs text-muted-foreground">{p.category}</p>}
-              <p className="font-body text-sm text-foreground/90 whitespace-pre-line mt-1">{p?.biography}</p>
+              <p className="hidden md:block text-white text-sm font-semibold">{p?.name ?? "Nachman Cohen • נחמן כהן"}</p>
+
+              {/* bio */}
+              <div className="mt-3 md:mt-0">
+                {p?.category && <p className="text-[13px] md:text-sm text-[#a8a8a8]">{p.category}</p>}
+                <p className="text-[14px] text-white whitespace-pre-line leading-[18px]" dir="auto">{p?.biography}</p>
+                <a href="https://nachmancohen.com" className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#e0f1ff] mt-0.5" dir="ltr">🔗 nachmancohen.com</a>
+              </div>
+
+              {/* mobile: buttons */}
+              <div className="md:hidden flex gap-1.5 mt-3">
+                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="flex-1 h-8 rounded-lg bg-[#0095F6] text-white text-[14px] font-semibold flex items-center justify-center">עקבו</a>
+                <a href="https://ig.me/m/nachmencohen" target="_blank" rel="noopener noreferrer" className="flex-1 h-8 rounded-lg bg-[#363636] text-white text-[14px] font-semibold flex items-center justify-center">שליחת הודעה</a>
+              </div>
             </div>
           </div>
 
-          <div className="border-t border-border/60 flex justify-center mb-1">
-            <span className="flex items-center gap-2 -mt-px border-t border-foreground pt-3 font-body text-xs tracking-widest text-foreground">
-              <Instagram size={14} /> פוסטים
+          {/* tabs */}
+          <div className="mt-4 md:mt-0 border-t border-[#262626] flex justify-around md:justify-center md:gap-14">
+            <span className="flex-1 md:flex-none flex items-center justify-center gap-1.5 h-11 md:h-[52px] border-t md:border-t border-white -mt-px text-white md:text-xs md:tracking-widest md:font-semibold" aria-current="page">
+              <Grid3x3 size={22} className="md:w-3 md:h-3" /><span className="hidden md:inline">פוסטים</span>
             </span>
+            <a href={IG_URL + "reels/"} target="_blank" rel="noopener noreferrer" className="flex-1 md:flex-none flex items-center justify-center gap-1.5 h-11 md:h-[52px] text-[#a8a8a8] md:text-xs md:tracking-widest md:font-semibold" aria-label="רילס">
+              <Clapperboard size={22} className="md:w-3 md:h-3" /><span className="hidden md:inline">רילס</span>
+            </a>
           </div>
 
           {feed && feed.posts.length > 0 ? (
-            <div className="grid grid-cols-3 gap-1 md:gap-1.5 mt-3">
+            <div className="grid grid-cols-3 gap-[2px] md:gap-1">
               {feed.posts.map((post, i) => (
-                <motion.a key={post.id} href={post.permalink} onClick={(e) => { e.preventDefault(); setOpen(i); }}
-                  initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.05 }}
-                  className="relative block aspect-square overflow-hidden bg-muted group" aria-label={post.caption?.slice(0, 80) || "פוסט באינסטגרם"}>
+                <a key={post.id} href={post.permalink} onClick={(e) => { e.preventDefault(); setOpen(i); }}
+                  className="relative block aspect-[3/4] overflow-hidden bg-[#121212] group" aria-label={post.caption?.slice(0, 80) || "פוסט באינסטגרם"}>
                   <img src={post.image} alt={post.caption?.slice(0, 120) || "פוסט של נחמן כהן באינסטגרם"} loading="lazy" decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  {post.type === "VIDEO" && <Play className="absolute top-2 left-2 text-white drop-shadow" size={20} fill="white" />}
-                  {post.type === "CAROUSEL_ALBUM" && <Images className="absolute top-2 left-2 text-white drop-shadow" size={20} />}
+                    className="w-full h-full object-cover" />
+                  {post.type === "VIDEO" && <Clapperboard className="absolute top-2 left-2 text-white drop-shadow-[0_0_2px_rgba(0,0,0,.6)]" size={18} />}
+                  {post.type === "CAROUSEL_ALBUM" && <Copy className="absolute top-2 left-2 text-white drop-shadow-[0_0_2px_rgba(0,0,0,.6)]" size={18} />}
                   <span className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors" />
-                </motion.a>
+                </a>
               ))}
             </div>
           ) : (
             <div className="text-center py-16">
-              <p className="font-body text-muted-foreground mb-6">הפוסטים האחרונים יופיעו כאן בקרוב.</p>
-              <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="gold-btn">לצפייה באינסטגרם</a>
+              <p className="text-[#a8a8a8] mb-6">הפוסטים האחרונים יופיעו כאן בקרוב.</p>
+              <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="h-8 px-4 rounded-lg bg-[#0095F6] text-white text-sm font-semibold inline-flex items-center">לצפייה באינסטגרם</a>
             </div>
           )}
           <AnimatePresence>
@@ -257,7 +305,7 @@ const InstagramPage = () => {
             )}
           </AnimatePresence>
           {feed?.updated && (
-            <p className="font-body text-xs text-muted-foreground text-center mt-6">עודכן: {new Date(feed.updated).toLocaleDateString("he-IL")}</p>
+            <p className="text-xs text-[#a8a8a8] text-center mt-6">עודכן: {new Date(feed.updated).toLocaleDateString("he-IL")}</p>
           )}
         </div>
       </section>
