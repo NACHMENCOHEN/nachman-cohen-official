@@ -1,11 +1,16 @@
-// Pulls the latest Instagram profile numbers and posts into public/instagram/
-// so the /instagram page shows them. Runs from .github/workflows/instagram.yml.
-// Needs IG_ACCESS_TOKEN: a long-lived token from "Instagram API with Instagram Login".
-import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "node:fs";
+// Pulls the Instagram profile, latest posts and current stories into public/instagram/
+// and downloads every photo and video, so the site serves them itself
+// (filtered/kosher phones usually can't reach Instagram's own servers).
+// Runs at deploy time (.github/workflows/deploy.yml). Needs IG_ACCESS_TOKEN.
+//   node scripts/fetch-instagram.mjs           full run: feed.json + all media
+//   node scripts/fetch-instagram.mjs --check   prints a short fingerprint only (used to decide whether to redeploy)
+import { writeFileSync, readFileSync, mkdirSync, existsSync, statSync, rmSync, renameSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
+const CHECK = process.argv.includes("--check");
 const TOKEN = (process.env.IG_ACCESS_TOKEN || "").replace(/\s+/g, "").replace(/^["']|["']$/g, "");
-if (!TOKEN) { console.log("IG_ACCESS_TOKEN not set – skipping"); process.exit(0); }
-console.log(`token looks like ${TOKEN.slice(0, 4)}… (${TOKEN.length} chars)`);
+if (!TOKEN) { console.log("IG_ACCESS_TOKEN not set – keeping the committed feed"); process.exit(0); }
+
 const call = async (base, path) => {
   const r = await fetch(`${base}/${path}${path.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(TOKEN)}`);
   const j = await r.json();
@@ -14,56 +19,95 @@ const call = async (base, path) => {
 };
 const PROFILE = "username,name,biography,followers_count,follows_count,media_count,profile_picture_url";
 const MEDIA = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}";
-let me, media;
+const STORY = "id,media_type,media_url,thumbnail_url,timestamp,permalink";
+
+let me, media, stories = { data: [] };
 try {
-  // Instagram-login token (IGAA…)
   const IG = "https://graph.instagram.com/v22.0";
   me = await call(IG, `me?fields=${PROFILE}`);
   media = await call(IG, `me/media?fields=${MEDIA}&limit=24`);
-} catch (e1) {
-  console.log("graph.instagram.com:", e1.message);
-  // Facebook / business token (EAA…): reach the Instagram account through the Facebook Graph API
+  stories = await call(IG, `me/stories?fields=${STORY}`).catch(() => ({ data: [] }));
+} catch {
+  // Facebook / business token (EAA…): reach @nachmencohen through the Facebook Graph API
   const FB = "https://graph.facebook.com/v22.0";
-  // @nachmencohen's Instagram account id (from the Meta app dashboard)
-  let igId = process.env.IG_USER_ID || "17841459136870581";
-  try { await call(FB, `${igId}?fields=id`); } catch (e2) {
-    console.log("direct id:", e2.message);
-    try { console.log("me:", JSON.stringify(await call(FB, "me?fields=id,name"))); } catch (e3) { console.log("me:", e3.message); }
-    const pages = await call(FB, "me/accounts?fields=instagram_business_account").catch(() => ({ data: [] }));
-    igId = pages.data.map((p) => p.instagram_business_account?.id).find(Boolean);
-  }
-  if (!igId) throw new Error("No Instagram account reachable with this token");
+  const igId = process.env.IG_USER_ID || "17841459136870581";
   me = await call(FB, `${igId}?fields=${PROFILE}`);
   media = await call(FB, `${igId}/media?fields=${MEDIA}&limit=24`);
+  stories = await call(FB, `${igId}/stories?fields=${STORY}`).catch((e) => { console.log("stories:", e.message); return { data: [] }; });
 }
 
-mkdirSync("public/instagram/media", { recursive: true });
-const save = async (url, file) => {
+if (CHECK) {
+  // Compare with what the live site shows; redeploy only when something changed
+  // (new/removed posts or stories, follower numbers, bio).
+  const print = (p, postIds, storyIds) => [p.followers_count, p.follows_count, p.media_count, (p.biography || "").length, postIds.join(","), storyIds.join(",")].join("|");
+  const now = print(me, media.data.map((m) => m.id), stories.data.map((s) => s.id));
+  let live = "";
+  try {
+    const f = await (await fetch(`https://nachmancohen.com/instagram/feed.json?t=${Date.now()}`)).json();
+    live = print(f.profile, f.posts.map((p) => p.id), (f.stories || []).map((s) => s.id));
+  } catch {}
+  const changed = now !== live;
+  console.log(changed ? "changed" : "no change");
+  if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`, { flag: "a" });
+  process.exit(0);
+}
+
+const DIR = "public/instagram";
+mkdirSync(`${DIR}/media`, { recursive: true });
+mkdirSync(`${DIR}/stories`, { recursive: true });
+let hasFfmpeg = true;
+try { execFileSync("ffmpeg", ["-version"], { stdio: "ignore" }); } catch { hasFfmpeg = false; }
+
+const download = async (url, file) => {
+  if (existsSync(file) && statSync(file).size > 0) return true;
   const r = await fetch(url);
   if (!r.ok) return false;
   writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  // keep videos light for phones: 720p, web-friendly
+  if (file.endsWith(".mp4") && hasFfmpeg && statSync(file).size > 6_000_000) {
+    const tmp = file.replace(/\.mp4$/, ".tmp.mp4");
+    try {
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", file, "-vf", "scale='min(720,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "27", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmp]);
+      renameSync(tmp, file);
+    } catch { rmSync(tmp, { force: true }); }
+  }
   return true;
 };
-if (me.profile_picture_url) await save(me.profile_picture_url, "public/instagram/avatar.jpg");
+
+if (me.profile_picture_url) await download(me.profile_picture_url, `${DIR}/avatar.jpg`);
 
 const posts = [];
 for (const m of media.data) {
-  const src = m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url;
-  const file = `public/instagram/media/${m.id}.jpg`;
-  if (!src) continue;
-  if (!existsSync(file) && !(await save(src, file))) continue;
-  // full media for the on-site viewer (Instagram CDN links, refreshed on every run)
-  const parts = (m.children?.data?.length ? m.children.data : [m])
-    .map((c) => ({ type: c.media_type === "VIDEO" ? "video" : "image", url: c.media_url, poster: c.thumbnail_url || null }))
-    .filter((c) => c.url);
+  const cover = m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url;
+  if (!cover || !(await download(cover, `${DIR}/media/${m.id}.jpg`))) continue;
+  const parts = [];
+  const items = m.children?.data?.length ? m.children.data : [m];
+  for (const [n, c] of items.entries()) {
+    if (!c.media_url) continue;
+    const isVideo = c.media_type === "VIDEO";
+    const file = `${m.id}_${n}.${isVideo ? "mp4" : "jpg"}`;
+    if (!(await download(c.media_url, `${DIR}/media/${file}`))) continue;
+    let poster = null;
+    if (isVideo && c.thumbnail_url && (await download(c.thumbnail_url, `${DIR}/media/${m.id}_${n}_poster.jpg`))) poster = `/instagram/media/${m.id}_${n}_poster.jpg`;
+    parts.push({ type: isVideo ? "video" : "image", url: `/instagram/media/${file}`, poster });
+  }
   posts.push({ id: m.id, type: m.media_type, image: `/instagram/media/${m.id}.jpg`, media: parts, permalink: m.permalink, caption: (m.caption || "").slice(0, 2200), timestamp: m.timestamp });
 }
-// drop images of posts that are no longer in the feed
-const keep = new Set(posts.map((p) => `${p.id}.jpg`));
-for (const f of readdirSync("public/instagram/media")) if (!keep.has(f)) unlinkSync(`public/instagram/media/${f}`);
 
-const old = existsSync("public/instagram/feed.json") ? JSON.parse(readFileSync("public/instagram/feed.json", "utf8")) : {};
-const feed = {
+const storyItems = [];
+for (const s of stories.data) {
+  if (!s.media_url) continue;
+  const isVideo = s.media_type === "VIDEO";
+  const file = `${s.id}.${isVideo ? "mp4" : "jpg"}`;
+  if (!(await download(s.media_url, `${DIR}/stories/${file}`))) continue;
+  let poster = null;
+  if (isVideo && s.thumbnail_url && (await download(s.thumbnail_url, `${DIR}/stories/${s.id}_poster.jpg`))) poster = `/instagram/stories/${s.id}_poster.jpg`;
+  storyItems.push({ id: s.id, type: isVideo ? "video" : "image", url: `/instagram/stories/${file}`, poster, timestamp: s.timestamp });
+}
+
+const old = existsSync(`${DIR}/feed.json`) ? JSON.parse(readFileSync(`${DIR}/feed.json`, "utf8")) : {};
+writeFileSync(`${DIR}/feed.json`, JSON.stringify({
   updated: new Date().toISOString(),
   profile: {
     username: me.username,
@@ -75,14 +119,7 @@ const feed = {
     media_count: me.media_count,
     avatar: "/instagram/avatar.jpg",
   },
+  stories: storyItems,
   posts,
-};
-writeFileSync("public/instagram/feed.json", JSON.stringify(feed, null, 2) + "\n");
-console.log(`followers ${me.followers_count}, ${posts.length} posts`);
-
-// Long-lived tokens last 60 days; refresh so it keeps working (printed for the workflow to store).
-try {
-  const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${TOKEN}`);
-  const j = await r.json();
-  if (j.access_token && process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `new_token=${j.access_token}\n`, { flag: "a" });
-} catch {}
+}, null, 2) + "\n");
+console.log(`followers ${me.followers_count}, ${posts.length} posts, ${storyItems.length} stories`);

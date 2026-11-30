@@ -1,38 +1,29 @@
-name: Update Instagram feed
+name: Check Instagram for updates
 
+# Every hour: if there is a new post or story (or the numbers changed), rebuild the site.
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "11 * * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   actions: write
 
 jobs:
-  update:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - id: fetch
-        run: node scripts/fetch-instagram.mjs
+      - id: check
+        run: node scripts/fetch-instagram.mjs --check
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-      - name: Keep the token fresh
-        if: steps.fetch.outputs.new_token != '' && env.GH_PAT != ''
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: echo "${{ steps.fetch.outputs.new_token }}" | gh secret set IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY"
-      - name: Commit and redeploy when something changed
+      - name: Rebuild the site
+        if: steps.check.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git add public/instagram
-          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git -c user.name="instagram-bot" -c user.email="actions@users.noreply.github.com" commit -m "Update Instagram feed"
-          git push
-          gh workflow run deploy.yml --ref main
+        run: gh workflow run deploy.yml --ref main

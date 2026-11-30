@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Instagram media is downloaded at deploy time
+public/instagram/media/
+public/instagram/stories/

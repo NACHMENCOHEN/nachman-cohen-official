@@ -9,8 +9,10 @@ const IG_URL = "https://www.instagram.com/nachmencohen/";
 
 interface Media { type: "image" | "video"; url: string; poster?: string | null }
 interface Post { id: string; type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM"; image: string; media?: Media[]; permalink: string; caption?: string; timestamp?: string }
+interface Story { id: string; type: "image" | "video"; url: string; poster?: string | null; timestamp?: string }
 interface Feed {
   updated: string | null;
+  stories?: Story[];
   profile: { username: string; name: string; category?: string; biography: string; followers_count: number; follows_count: number; media_count: number; avatar: string };
   posts: Post[];
 }
@@ -90,6 +92,64 @@ const Viewer = ({ posts, index, onClose, onMove, avatar, username }: { posts: Po
   );
 };
 
+const ago = (iso?: string) => {
+  if (!iso) return "";
+  const h = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 3_600_000));
+  return h < 24 ? `לפני ${h} ${h === 1 ? "שעה" : "שעות"}` : "";
+};
+
+const StoryViewer = ({ stories, onClose, avatar, username }: { stories: Story[]; onClose: () => void; avatar: string; username: string }) => {
+  const [i, setI] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const s = stories[i];
+  const next = useCallback(() => (i < stories.length - 1 ? (setI(i + 1), setProgress(0)) : onClose()), [i, stories.length, onClose]);
+  const prev = () => { if (i > 0) { setI(i - 1); setProgress(0); } };
+  useEffect(() => {
+    if (s.type !== "image") return;
+    const start = Date.now();
+    const t = setInterval(() => {
+      const p = (Date.now() - start) / 5000;
+      if (p >= 1) { clearInterval(t); next(); } else setProgress(p);
+    }, 50);
+    return () => clearInterval(t);
+  }, [i, s.type, next]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowLeft") next(); if (e.key === "ArrowRight") prev(); };
+    window.addEventListener("keydown", onKey); document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  });
+  return (
+    <motion.div className="fixed inset-0 z-[90] bg-black flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="סטורי">
+      <div className="relative h-full w-full max-w-[480px] md:h-[92vh] md:rounded-xl overflow-hidden bg-black">
+        {s.type === "video" ? (
+          <video key={s.id} src={s.url} poster={s.poster || undefined} autoPlay playsInline className="absolute inset-0 w-full h-full object-contain"
+            onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress(v.currentTime / v.duration); }} onEnded={next} />
+        ) : (
+          <img key={s.id} src={s.url} alt="סטורי של נחמן כהן" className="absolute inset-0 w-full h-full object-contain" />
+        )}
+        <div className="absolute top-0 inset-x-0 p-3 bg-gradient-to-b from-black/70 to-transparent">
+          <div className="flex gap-1 mb-3" dir="ltr">
+            {stories.map((_, k) => (
+              <span key={k} className="h-[3px] flex-1 rounded bg-white/35 overflow-hidden">
+                <span className="block h-full bg-white" style={{ width: `${k < i ? 100 : k === i ? progress * 100 : 0}%` }} />
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <img src={avatar} alt="" className="w-8 h-8 rounded-full object-cover" />
+            <span className="font-body text-sm font-semibold text-white" dir="ltr">{username}</span>
+            <span className="font-body text-xs text-white/70">{ago(s.timestamp)}</span>
+            <button onClick={onClose} className="mr-auto text-white p-1" aria-label="סגירה"><X size={26} /></button>
+          </div>
+        </div>
+        {/* tap zones: left side = next, right side = previous (Hebrew reading order) */}
+        <button className="absolute inset-y-16 left-0 w-1/2" onClick={next} aria-label="הסטורי הבא" />
+        <button className="absolute inset-y-16 right-0 w-1/2" onClick={prev} aria-label="הסטורי הקודם" />
+      </div>
+    </motion.div>
+  );
+};
+
 const InstagramPage = () => {
   const [feed, setFeed] = useState<Feed | null>(null);
   useEffect(() => {
@@ -97,6 +157,8 @@ const InstagramPage = () => {
   }, []);
   const p = feed?.profile;
   const [open, setOpen] = useState<number | null>(null);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const stories = feed?.stories ?? [];
   const close = useCallback(() => setOpen(null), []);
 
   return (
@@ -125,10 +187,21 @@ const InstagramPage = () => {
         <div className="container mx-auto px-4 max-w-4xl">
           {/* profile header, laid out like an Instagram profile */}
           <div className="flex items-center gap-6 md:gap-14 mb-8">
-            <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="shrink-0 rounded-full p-[3px] bg-gradient-to-tr from-primary via-amber-300 to-primary">
-              <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – תמונת פרופיל באינסטגרם" width={160} height={160}
-                className="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border-4 border-background" />
-            </a>
+            <div className="shrink-0 flex flex-col items-center gap-2">
+              {stories.length > 0 ? (
+                <button onClick={() => setStoryOpen(true)} aria-label="צפייה בסטורי"
+                  className="rounded-full p-[3px] bg-gradient-to-tr from-amber-400 via-rose-500 to-fuchsia-600 animate-[pulse_2.5s_ease-in-out_infinite]">
+                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – סטורי" width={160} height={160}
+                    className="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border-4 border-background" />
+                </button>
+              ) : (
+                <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="rounded-full p-[3px] bg-gradient-to-tr from-primary via-amber-300 to-primary">
+                  <img src={p?.avatar ?? "/instagram/avatar.jpg"} alt="נחמן כהן – תמונת פרופיל באינסטגרם" width={160} height={160}
+                    className="w-24 h-24 md:w-40 md:h-40 rounded-full object-cover border-4 border-background" />
+                </a>
+              )}
+              {stories.length > 0 && <span className="font-body text-xs text-primary">סטורי חדש · לחצו לצפייה</span>}
+            </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3 mb-4">
                 <h1 className="font-body text-xl md:text-2xl text-foreground flex items-center gap-1.5" dir="ltr">
@@ -173,6 +246,11 @@ const InstagramPage = () => {
               <a href={IG_URL} target="_blank" rel="me noopener noreferrer" className="gold-btn">לצפייה באינסטגרם</a>
             </div>
           )}
+          <AnimatePresence>
+            {storyOpen && stories.length > 0 && (
+              <StoryViewer stories={stories} onClose={() => setStoryOpen(false)} avatar={p?.avatar ?? "/instagram/avatar.jpg"} username={p?.username ?? "nachmencohen"} />
+            )}
+          </AnimatePresence>
           <AnimatePresence>
             {open !== null && feed && (
               <Viewer posts={feed.posts} index={open} onClose={close} onMove={setOpen} avatar={p?.avatar ?? "/instagram/avatar.jpg"} username={p?.username ?? "nachmencohen"} />

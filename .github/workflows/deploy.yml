@@ -24,6 +24,12 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Bring in Instagram posts, stories and media
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          node scripts/fetch-instagram.mjs
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
       - run: npm run build
       - name: Install browser for prerendering
         run: npx playwright install --with-deps chromium
