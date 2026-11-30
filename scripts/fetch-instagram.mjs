@@ -3,18 +3,37 @@
 // Needs IG_ACCESS_TOKEN: a long-lived token from "Instagram API with Instagram Login".
 import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from "node:fs";
 
-const TOKEN = process.env.IG_ACCESS_TOKEN;
+const TOKEN = (process.env.IG_ACCESS_TOKEN || "").replace(/\s+/g, "").replace(/^["']|["']$/g, "");
 if (!TOKEN) { console.log("IG_ACCESS_TOKEN not set – skipping"); process.exit(0); }
-const API = "https://graph.instagram.com/v22.0";
-const get = async (path) => {
-  const r = await fetch(`${API}/${path}${path.includes("?") ? "&" : "?"}access_token=${TOKEN}`);
+console.log(`token looks like ${TOKEN.slice(0, 4)}… (${TOKEN.length} chars)`);
+const call = async (base, path) => {
+  const r = await fetch(`${base}/${path}${path.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(TOKEN)}`);
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(JSON.stringify(j.error || j));
   return j;
 };
-
-const me = await get("me?fields=username,name,biography,followers_count,follows_count,media_count,profile_picture_url");
-const media = await get("me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=24");
+const PROFILE = "username,name,biography,followers_count,follows_count,media_count,profile_picture_url";
+const MEDIA = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp";
+let me, media;
+try {
+  // Instagram-login token (IGAA…)
+  const IG = "https://graph.instagram.com/v22.0";
+  me = await call(IG, `me?fields=${PROFILE}`);
+  media = await call(IG, `me/media?fields=${MEDIA}&limit=24`);
+} catch (e1) {
+  console.log("graph.instagram.com:", e1.message);
+  // Facebook / business token (EAA…): reach the Instagram account through the Facebook Graph API
+  const FB = "https://graph.facebook.com/v22.0";
+  let igId;
+  try { igId = (await call(FB, "me?fields=id,username")).username ? (await call(FB, "me?fields=id")).id : null; } catch {}
+  if (!igId) {
+    const pages = await call(FB, "me/accounts?fields=instagram_business_account");
+    igId = pages.data.map((p) => p.instagram_business_account?.id).find(Boolean);
+  }
+  if (!igId) throw new Error("No Instagram account reachable with this token");
+  me = await call(FB, `${igId}?fields=${PROFILE}`);
+  media = await call(FB, `${igId}/media?fields=${MEDIA}&limit=24`);
+}
 
 mkdirSync("public/instagram/media", { recursive: true });
 const save = async (url, file) => {
