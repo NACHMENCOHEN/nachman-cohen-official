@@ -37,6 +37,7 @@ describe("artist identity", () => {
       "https://www.deezer.com/artist/414284232",
       "https://www.instagram.com/nachmencohen/",
       "https://www.tiktok.com/@nachman_cohen_music",
+      "https://profile.google/@nachmencohen",
       "https://24six.app/preview/music/artist/3544/nkhmn-khn",
       "https://zingmusic.app/artist/53611",
     ]);
